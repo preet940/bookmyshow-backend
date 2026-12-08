@@ -96,3 +96,24 @@ def test_user_sees_only_own_bookings(show):
            format="json", HTTP_IDEMPOTENCY_KEY="k2")
     assert len(a.get("/api/bookings/").data["results"]) == 1
     assert len(b.get("/api/bookings/").data["results"]) == 0
+
+
+def test_cancel_endpoint_frees_seats(show):
+    client = make_client("a@example.com")
+    ids = seat_ids(show)
+    client.post(f"/api/shows/{show.id}/hold/", {"seat_ids": ids}, format="json")
+    booking = client.post("/api/bookings/", {"show_id": show.id, "seat_ids": ids},
+                          format="json", HTTP_IDEMPOTENCY_KEY="c1")
+    resp = client.post(f"/api/bookings/{booking.data['id']}/cancel/")
+    assert resp.status_code == 200
+    assert resp.data["status"] == "cancelled"
+    again = client.post(f"/api/bookings/{booking.data['id']}/cancel/")
+    assert again.status_code == 409
+
+
+def test_booking_unheld_seats_returns_409(show):
+    client = make_client("a@example.com")
+    resp = client.post("/api/bookings/",
+                       {"show_id": show.id, "seat_ids": seat_ids(show)},
+                       format="json", HTTP_IDEMPOTENCY_KEY="c2")
+    assert resp.status_code == 409    
