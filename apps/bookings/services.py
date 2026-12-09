@@ -1,3 +1,4 @@
+from .tasks import send_booking_confirmation
 from decimal import Decimal
 
 from django.db import IntegrityError, transaction
@@ -6,6 +7,7 @@ from django.utils import timezone
 from apps.shows.models import Show, ShowSeat
 
 from .models import Booking, BookingSeat, Payment
+
 
 
 class BookingError(Exception):

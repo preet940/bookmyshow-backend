@@ -101,3 +101,12 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "1.0.1",
     "SERVE_INCLUDE_SCHEMA": False,
 }
+EMAIL_BACKEND = env(
+    "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+)
+CELERY_BEAT_SCHEDULE = {
+    "release-expired-holds-every-minute": {
+        "task": "apps.shows.tasks.release_expired_holds",
+        "schedule": 60.0,
+    },
+}
